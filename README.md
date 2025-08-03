@@ -1,0 +1,177 @@
+# TBN Canonical Reactions Enumerator
+
+This repository contains tools for analyzing Thermodynamic Binding Networks (TBNs) and enumerating canonical reactions between polymers. The workflow combines stable_tbn's polymer basis computation with Normaliz's Hilbert basis calculation to find fundamental reactions that conserve monomers.
+
+## Overview
+
+The analysis pipeline identifies all minimal "canonical reactions" in a TBN system that:
+- Conserve the total count of each monomer type
+- Reduce the count of on-target polymers
+- May increase the count of off-target polymers
+
+These reactions form the Hilbert basis of a polyhedral cone defined by linear constraints, representing the fundamental ways polymers can interconvert while preserving monomer counts.
+
+## Workflow
+
+### 1. TBN Definition → Polymer Basis
+**Tool**: `run_stable_tbn_polymer_basis.py`
+
+Takes a TBN specification file and extracts the polymer basis (Hilbert basis) using stable_tbn:
+
+```bash
+python run_stable_tbn_polymer_basis.py tbn.txt
+```
+
+**Input**: TBN file with monomer definitions
+```
+a1 a2 >A
+b1 b2 >B
+a1* a2* b1* b2*
+c1 c2 >C
+```
+
+**Output**: Polymer basis showing all stable polymer configurations
+```
+{A}
+{B}
+{C}
+{A, B, [a1* a2* b1* b2*]}
+{[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]}
+...
+```
+
+### 2. Polymer Basis → Reaction Enumeration
+**Tool**: `polymer_to_normaliz.py`
+
+Converts polymer composition data to a linear system and computes the Hilbert basis of reactions:
+
+```bash
+python polymer_to_normaliz.py polymer_matrix.txt 3 normaliz.in --run-normaliz
+```
+
+**Input**: Matrix where each row is a polymer and columns are monomer counts
+**Output**: Hilbert basis vectors representing fundamental reactions
+
+### 3. Complete Workflow Coordination
+**Tool**: `coordinate_tbn_normaliz.py`
+
+Automates the entire pipeline from TBN definition to reaction enumeration:
+
+```bash
+python coordinate_tbn_normaliz.py tbn.txt --num-on-target 3
+```
+
+This script:
+1. Runs stable_tbn to extract polymer basis
+2. Converts polymers to matrix format (columns = TBN monomers in order)
+3. Runs Normaliz to compute reaction Hilbert basis
+4. Generates helpful mapping files for interpretation
+
+## Mathematical Background
+
+### Polymer Conservation System
+
+Given n polymers with m monomer types:
+- **Matrix A** (m×n): A[i,j] = count of monomer i in polymer j
+- **Vector x** (n×1): x[j] = change in count of polymer j
+- **Conservation**: A*x = 0 (total monomer counts unchanged)
+- **On-target constraint**: S*x ≤ 0 (on-target polymers don't increase)
+
+The Hilbert basis consists of all minimal non-negative integer solutions to this system.
+
+### Interpreting Results
+
+Each Hilbert basis element is a reaction vector where:
+- **Negative values**: polymers consumed in the reaction
+- **Positive values**: polymers produced in the reaction
+- **Conservation**: total monomer counts remain unchanged
+
+Example reaction vector: `[-1, 0, 0, 1, -1, 0, 1]`
+- Consume 1 unit of polymer 1
+- Produce 1 unit of polymer 4
+- Consume 1 unit of polymer 5
+- Produce 1 unit of polymer 7
+
+## Utilities
+
+### `verify_hilbert_basis.py`
+Verifies that computed Hilbert basis elements satisfy all constraints:
+```bash
+python verify_hilbert_basis.py polymer_matrix.txt 3 hilbert_basis.txt
+```
+
+## Requirements
+
+- Python 3.6+
+- NumPy
+- [stable_tbn](https://github.com/DNA-and-Natural-Algorithms-Group/stablebin) (for polymer basis extraction)
+- [Normaliz](https://github.com/Normaliz/Normaliz) (for Hilbert basis computation)
+
+## Installation
+
+1. Install Python dependencies:
+   ```bash
+   pip install numpy
+   ```
+
+2. Install stable_tbn following its documentation
+
+3. Install Normaliz:
+   ```bash
+   # macOS with Homebrew
+   brew install normaliz
+   
+   # Ubuntu/Debian
+   sudo apt install normaliz
+   ```
+
+4. Update paths in scripts if needed (see `--stable-tbn-path` and `--normaliz-path` options)
+
+## Example Usage
+
+### Basic workflow
+```bash
+# Complete analysis with 3 on-target polymers
+python coordinate_tbn_normaliz.py examples/tbn.txt --num-on-target 3
+
+# Save results to specific directory
+python coordinate_tbn_normaliz.py examples/tbn.txt --num-on-target 5 --output-dir results/
+
+# Keep intermediate files for debugging
+python coordinate_tbn_normaliz.py examples/tbn.txt --num-on-target 3 --keep-intermediate
+```
+
+### Individual steps
+```bash
+# Extract polymer basis only
+python run_stable_tbn_polymer_basis.py examples/tbn.txt polymer_basis.txt
+
+# Compute reactions from existing matrix
+python polymer_to_normaliz.py matrix.txt 3 normaliz.in --run-normaliz
+
+# Verify Hilbert basis correctness
+python verify_hilbert_basis.py matrix.txt 3 hilbert_basis.txt
+```
+
+## Output Files
+
+- `*_polymer_basis.txt`: Polymer configurations from stable_tbn
+- `*_polymer_matrix.txt`: Matrix representation (rows=polymers, cols=monomers)
+- `*_polymer_names.txt`: Mapping of polymer indices to descriptions
+- `*_normaliz.in`: Normaliz input file with linear system
+- `*_hilbert_basis.txt`: Fundamental reactions as Hilbert basis vectors
+
+## License
+
+This project is licensed under the MIT License - see LICENSE file for details.
+
+## Citation
+
+If you use this software in your research, please cite:
+
+- David Haley, David Doty, "Computing Properties of Thermodynamic Binding Networks: An Integer Programming Approach". https://arxiv.org/abs/2011.10677
+- The Normaliz team, "Normaliz: a tool for computations in affine monoids, vector configurations, lattice polytopes, and rational cones". https://www.normaliz.uni-osnabrueck.de/
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit issues or pull requests.
