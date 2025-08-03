@@ -199,8 +199,9 @@ def parse_hilbert_basis(normaliz_output_file):
         for line in f:
             line = line.strip()
             
-            # Look for the Hilbert basis section
-            if "lattice points in polytope (Hilbert basis elements of degree 1):" in line:
+            # Look for the Hilbert basis section - multiple possible formats
+            if ("lattice points in polytope (Hilbert basis elements of degree 1):" in line or
+                "Hilbert basis elements:" in line):
                 in_hilbert_section = True
                 found_header = True
                 continue
@@ -210,7 +211,8 @@ def parse_hilbert_basis(normaliz_output_file):
             elif in_hilbert_section and ("extreme rays:" in line or 
                                         "support hyperplanes:" in line or
                                         "equations:" in line or
-                                        "basis elements of generated" in line):
+                                        "basis elements of generated" in line or
+                                        line.startswith("***")):
                 # End of Hilbert basis section
                 break
             
