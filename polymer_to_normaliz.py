@@ -2,12 +2,75 @@
 """
 Convert polymer data to Normaliz input format for Hilbert basis computation.
 
-This script reads a file where each line represents a polymer as a vector of
-non-negative integer counts of monomers. The first s polymers are on-target,
-the rest are off-target. It generates a Normaliz input file to compute the
-Hilbert basis of the cone defined by:
-- A*x = 0 (conservation of monomers)
-- S*x <= 0 (non-positive on-target polymer counts)
+This script is used in the analysis of monomer-polymer systems by:
+1. Reading polymer composition data (monomer counts per polymer)
+2. Constructing a linear system that models monomer conservation
+3. Generating input for Normaliz (a tool for discrete convex geometry)
+4. Optionally running Normaliz and extracting the Hilbert basis
+
+BACKGROUND:
+-----------
+In polymer chemistry, monomers combine to form polymers. This script helps find
+all minimal "reactions" that:
+- Conserve the total count of each monomer type
+- Reduce the count of on-target polymers
+- Potentially increase the count of off-target polymers
+
+These reactions form the Hilbert basis of a polyhedral cone defined by linear
+constraints.
+
+INPUT FORMAT:
+-------------
+The input file should contain polymer data where:
+- Each line represents one polymer
+- Each value in a line is the count of a specific monomer type
+- Values can be space, comma, or tab delimited
+- Lines starting with '#' are treated as comments
+- All polymers must have the same number of monomer types
+
+The first 's' polymers in the file are designated as "on-target" polymers
+(those we want to reduce), while the remaining are "off-target" polymers.
+
+MATHEMATICAL MODEL:
+-------------------
+Given n polymers with m monomer types:
+- Matrix A (m×n): A[i,j] = count of monomer i in polymer j
+- Vector x (n×1): x[j] = change in count of polymer j
+- Conservation constraint: A*x = 0 (total monomer counts unchanged)
+- On-target constraint: S*x ≤ 0 (on-target polymers don't increase)
+  where S selects the first s polymers
+
+The Hilbert basis consists of all minimal non-negative integer solutions
+to this system, representing fundamental reactions.
+
+OUTPUT:
+-------
+1. Normaliz input file (.in) containing the linear system
+2. Optionally: Normaliz output file (.out) with full results
+3. Optionally: Extracted Hilbert basis file (.txt) with basis vectors
+
+Each Hilbert basis element is a vector where:
+- Negative values indicate polymers that are consumed
+- Positive values indicate polymers that are produced
+- The sum preserves total monomer counts
+
+REQUIREMENTS:
+-------------
+- Python 3 with numpy
+- Normaliz (optional, for automatic computation)
+  Download from: https://github.com/Normaliz/Normaliz
+
+EXAMPLE USAGE:
+--------------
+# Just create Normaliz input:
+python polymer_to_normaliz.py polymers.txt 5 system.in
+
+# Run Normaliz and extract results:
+python polymer_to_normaliz.py polymers.txt 5 system.in --run-normaliz
+
+# With custom Normaliz path:
+python polymer_to_normaliz.py polymers.txt 5 system.in --run-normaliz \\
+    --normaliz-path /path/to/normaliz --hilbert-output reactions.txt
 """
 
 import argparse
@@ -16,6 +79,10 @@ import sys
 import re
 import subprocess
 import os
+
+# Default Normaliz executable path
+# Change this if Normaliz is installed in a different location
+DEFAULT_NORMALIZ_PATH = '/Users/dsolov/Documents/ResearchTools/Normaliz/normaliz'
 
 
 def parse_polymer_file(filename):
@@ -79,7 +146,7 @@ def construct_matrices(polymers, num_on_target):
         A: matrix such that A*x gives monomer counts from polymer counts
         S: matrix that selects on-target polymers
     """
-    n_polymers, n_monomers = polymers.shape
+    n_polymers, _ = polymers.shape
     
     if num_on_target > n_polymers:
         print(f"Error: Number of on-target polymers ({num_on_target}) exceeds total polymers ({n_polymers})")
@@ -250,7 +317,7 @@ def save_hilbert_basis(hilbert_basis, output_file, polymer_names=None):
         
         f.write("#\n")
         
-        for i, vector in enumerate(hilbert_basis):
+        for vector in hilbert_basis:
             f.write(" ".join(f"{v:4d}" for v in vector) + "\n")
     
     print(f"Saved {len(hilbert_basis)} Hilbert basis elements to {output_file}")
@@ -303,11 +370,11 @@ Example usage:
     write_normaliz_input(A, S, args.output_file)
     
     if args.run_normaliz:
-        # Try to use provided path first, then fall back to full path
+        # Try to use provided path first, then fall back to default path
         normaliz_paths = [args.normaliz_path]
         if args.normaliz_path == 'normaliz':
-            # Also try the full path we know about
-            normaliz_paths.append('/Users/dsolov/Documents/ResearchTools/Normaliz/normaliz')
+            # Also try the default full path
+            normaliz_paths.append(DEFAULT_NORMALIZ_PATH)
         
         success = False
         normaliz_output = None
