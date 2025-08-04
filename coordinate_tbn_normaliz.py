@@ -21,8 +21,8 @@ The on-target file format supports order-independent matching, so these are equi
     {[a1* a2* b1* b2*], A, B}
 
 Usage:
-    python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
-    python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --output-dir results/
+    python coordinate_tbn_normaliz.py tbn.txt --on-target-file tbn_on-target.txt
+    python coordinate_tbn_normaliz.py tbn.txt --on-target-file tbn_on-target.txt --output-dir results/
 
 Author: Assistant
 Date: 2025
@@ -442,7 +442,7 @@ Example usage:
     parser.add_argument('--output-dir', default='.',
                        help='Output directory (default: current directory)')
     parser.add_argument('--keep-intermediate', action='store_true',
-                       help='Keep intermediate files')
+                       help='Keep intermediate files (required for mass conservation verification)')
     parser.add_argument('--stable-tbn-path',
                        default='/Users/dsolov/Documents/ResearchTools/stable_tbn/stable_tbn.py',
                        help='Path to stable_tbn.py')
@@ -543,6 +543,8 @@ Example usage:
         sys.exit(1)
     
     # Clean up intermediate files if requested
+    # NOTE: The matrix file is required for mass conservation verification.
+    # Use --keep-intermediate if you plan to run verify_conservation_of_mass.py
     if not args.keep_intermediate:
         print("\nCleaning up intermediate files...")
         try:

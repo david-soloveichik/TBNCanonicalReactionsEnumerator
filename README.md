@@ -104,6 +104,18 @@ Verifies that computed Hilbert basis elements satisfy all constraints:
 python verify_hilbert_basis.py polymer_matrix.txt 3 hilbert_basis.txt
 ```
 
+### `verify_conservation_of_mass.py`
+Verifies that all computed reactions conserve mass by checking monomer balance:
+```bash
+python verify_conservation_of_mass.py hilbert_basis.txt --matrix-file polymer_matrix.txt
+```
+
+**Note**: The matrix file is normally removed during cleanup. Use `--keep-intermediate` when running the coordinate script to preserve it:
+```bash
+python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --keep-intermediate
+python verify_conservation_of_mass.py tbn_hilbert_basis.txt --matrix-file tbn_polymer_matrix.txt
+```
+
 ## Requirements
 
 - Python 3.6+
