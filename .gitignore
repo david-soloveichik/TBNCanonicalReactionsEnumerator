@@ -59,4 +59,9 @@ ENV/
 *.tmp
 *.temp
 
+# TBN output files
+tbn*.txt
+*_normaliz.in
+*_normaliz.out
+
 CLAUDE.local.md
