@@ -39,6 +39,10 @@ import shutil
 import re
 from collections import defaultdict, OrderedDict
 
+# Path configuration - Modify these paths to match your system
+DEFAULT_STABLE_TBN_PATH = '/Users/dsolov/Documents/ResearchTools/stable_tbn/stable_tbn.py'
+DEFAULT_NORMALIZ_PATH = '/Users/dsolov/Documents/ResearchTools/Normaliz/normaliz'
+
 
 def parse_polymer_basis_file(filepath):
     """
@@ -444,10 +448,10 @@ Example usage:
     parser.add_argument('--output-dir', default='.',
                        help='Output directory (default: current directory)')
     parser.add_argument('--stable-tbn-path',
-                       default='/Users/dsolov/Documents/ResearchTools/stable_tbn/stable_tbn.py',
+                       default=DEFAULT_STABLE_TBN_PATH,
                        help='Path to stable_tbn.py')
     parser.add_argument('--normaliz-path',
-                       default='/Users/dsolov/Documents/ResearchTools/Normaliz/normaliz',
+                       default=DEFAULT_NORMALIZ_PATH,
                        help='Path to normaliz executable')
     
     args = parser.parse_args()

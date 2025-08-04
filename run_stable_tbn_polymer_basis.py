@@ -18,8 +18,11 @@ import subprocess
 import sys
 import os
 
+# Path configuration - Modify this path to match your system
+DEFAULT_STABLE_TBN_PATH = '/Users/dsolov/Documents/ResearchTools/stable_tbn/stable_tbn.py'
 
-def run_stable_tbn(input_file, stable_tbn_path='stable_tbn.py'):
+
+def run_stable_tbn(input_file, stable_tbn_path=DEFAULT_STABLE_TBN_PATH):
     """
     Run stable_tbn with HILBERT_BASIS formulation.
     
@@ -155,7 +158,7 @@ Example usage:
     parser.add_argument('output_file', nargs='?', 
                        help='Output file for polymer basis (default: <input>_polymer_basis.txt)')
     parser.add_argument('--stable-tbn-path', 
-                       default='/Users/dsolov/Documents/ResearchTools/stable_tbn/stable_tbn.py',
+                       default=DEFAULT_STABLE_TBN_PATH,
                        help='Path to stable_tbn.py script')
     
     args = parser.parse_args()

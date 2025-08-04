@@ -147,7 +147,12 @@ python verify_conservation_of_mass.py tbn_hilbert_basis.txt --matrix-file tbn_po
    sudo apt install normaliz
    ```
 
-4. Update paths in scripts if needed (see `--stable-tbn-path` and `--normaliz-path` options)
+4. Update paths in scripts if needed:
+   - Edit the path constants at the top of the Python files:
+     - `coordinate_tbn_normaliz.py`: Set `DEFAULT_STABLE_TBN_PATH` and `DEFAULT_NORMALIZ_PATH`
+     - `run_stable_tbn_polymer_basis.py`: Set `DEFAULT_STABLE_TBN_PATH`
+     - `polymer_to_normaliz.py`: Set `DEFAULT_NORMALIZ_PATH`
+   - Alternatively, use command-line options (`--stable-tbn-path` and `--normaliz-path`)
 
 ## Example Usage
 
