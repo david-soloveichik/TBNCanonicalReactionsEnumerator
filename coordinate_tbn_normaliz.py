@@ -4,17 +4,25 @@ Coordinate stable_tbn polymer basis extraction and Normaliz Hilbert basis comput
 
 This script provides an end-to-end workflow:
 1. Takes a TBN input file (stable_tbn format)
-2. Runs stable_tbn to extract the polymer basis (Hilbert basis)
-3. Converts the polymer basis to matrix format
-4. Runs polymer_to_normaliz to compute the Hilbert basis of reactions
+2. Takes an on-target polymers file listing target polymers in stable_tbn format
+3. Runs stable_tbn to extract the polymer basis (Hilbert basis)
+4. Parses on-target polymers from file with order-independent matching
+5. Converts the polymer basis to matrix format (columns = TBN monomers in order)
+6. Reorders matrix to place on-target polymers first
+7. Runs polymer_to_normaliz to compute the Hilbert basis of reactions
 
 The conversion step transforms polymer representations like:
     {A, B, [a1* a2* b1* b2*]}
 Into matrix rows representing monomer counts in each polymer.
 
+The on-target file format supports order-independent matching, so these are equivalent:
+    {A, B, [a1* a2* b1* b2*]}
+    {B, [a1* a2* b1* b2*], A}
+    {[a1* a2* b1* b2*], A, B}
+
 Usage:
-    python coordinate_tbn_normaliz.py tbn.txt --num-on-target 3
-    python coordinate_tbn_normaliz.py tbn.txt --num-on-target 5 --output-dir results/
+    python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
+    python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --output-dir results/
 
 Author: Assistant
 Date: 2025
@@ -49,6 +57,59 @@ def parse_polymer_basis_file(filepath):
             polymers.append(line)
     
     return polymers
+
+
+def normalize_polymer_representation(polymer_str):
+    """
+    Normalize a polymer string for consistent matching.
+    
+    This ensures that the order of monomers doesn't matter for matching.
+    For example, "{A, B, [a1* a2*]}" and "{B, [a1* a2*], A}" should match.
+    
+    Args:
+        polymer_str: String like "{A, B, [a1* a2* b1* b2*]}"
+        
+    Returns:
+        tuple (sorted_named_monomers_tuple, sorted_binding_complexes_tuple)
+    """
+    named_monomers, binding_complexes = parse_polymer_string(polymer_str)
+    
+    # Sort named monomers and convert to tuple
+    sorted_named_monomers = tuple(sorted(named_monomers))
+    
+    # Sort binding complexes by their sorted site lists and convert to tuple of tuples
+    sorted_binding_complexes = []
+    for complex_sites in binding_complexes:
+        sorted_sites = tuple(sorted(complex_sites))
+        sorted_binding_complexes.append(sorted_sites)
+    sorted_binding_complexes = tuple(sorted(sorted_binding_complexes))
+    
+    return sorted_named_monomers, sorted_binding_complexes
+
+
+def parse_on_target_file(filepath):
+    """
+    Parse on-target polymers file to extract polymer definitions.
+    
+    Args:
+        filepath: Path to file containing on-target polymers in stable_tbn format
+        
+    Returns:
+        list of normalized polymer representations (sorted tuples)
+    """
+    on_target_polymers = []
+    
+    with open(filepath, 'r') as f:
+        for line in f:
+            line = line.strip()
+            # Skip comments and empty lines
+            if not line or line.startswith('#'):
+                continue
+            # Each non-comment line should be a polymer definition
+            normalized = normalize_polymer_representation(line)
+            on_target_polymers.append(normalized)
+    
+    return on_target_polymers
 
 
 def parse_polymer_string(polymer_str):
@@ -148,19 +209,22 @@ def read_tbn_file(filepath):
     return monomers
 
 
-def build_tbn_monomer_counts(polymers, tbn_monomers):
+def build_tbn_monomer_counts(polymers, tbn_monomers, on_target_polymers=None):
     """
     Convert polymer basis to matrix format using TBN monomer order.
     
     Columns correspond to monomers in the order they appear in the TBN file.
+    If on_target_polymers is provided, they will be placed first in the matrix.
     
     Args:
         polymers: List of polymer strings from polymer basis
         tbn_monomers: List of tuples (index, name_or_none, binding_sites) from TBN file
+        on_target_polymers: List of normalized on-target polymer representations (optional)
         
     Returns:
-        tuple (matrix, polymer_names, monomer_descriptions)
+        tuple (matrix, polymer_names, monomer_descriptions, num_on_target)
         where matrix[i][j] is count of TBN monomer j in polymer i
+        and num_on_target is the count of on-target polymers found
     """
     # Create descriptions for each monomer
     monomer_descriptions = []
@@ -175,12 +239,36 @@ def build_tbn_monomer_counts(polymers, tbn_monomers):
     for i, desc in enumerate(monomer_descriptions):
         print(f"  Column {i+1}: {desc}")
     
+    # Reorder polymers to put on-target ones first
+    if on_target_polymers:
+        on_target_polymers_set = set(on_target_polymers)
+        on_target_found = []
+        off_target = []
+        
+        for polymer_str in polymers:
+            normalized = normalize_polymer_representation(polymer_str)
+            if normalized in on_target_polymers_set:
+                on_target_found.append(polymer_str)
+            else:
+                off_target.append(polymer_str)
+        
+        # Reorder: on-target first, then off-target
+        reordered_polymers = on_target_found + off_target
+        num_on_target = len(on_target_found)
+        
+        print(f"Found {num_on_target} on-target polymers out of {len(polymers)} total polymers")
+        if num_on_target < len(on_target_polymers):
+            print(f"Warning: Only found {num_on_target} out of {len(on_target_polymers)} expected on-target polymers")
+    else:
+        reordered_polymers = polymers
+        num_on_target = 0
+    
     # Build matrix
     matrix = []
     polymer_names = []
     unmatched_entities = set()
     
-    for polymer_str in polymers:
+    for polymer_str in reordered_polymers:
         named_monomers, binding_complexes = parse_polymer_string(polymer_str)
         
         # Initialize counts for this polymer
@@ -217,7 +305,7 @@ def build_tbn_monomer_counts(polymers, tbn_monomers):
         for entity in sorted(unmatched_entities):
             print(f"  - {entity}")
     
-    return matrix, polymer_names, monomer_descriptions
+    return matrix, polymer_names, monomer_descriptions, num_on_target
 
 
 def build_species_counts(polymers):
@@ -337,20 +425,20 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Example usage:
-  # Basic usage with 3 on-target polymers:
-  python coordinate_tbn_normaliz.py tbn.txt --num-on-target 3
+  # Basic usage with on-target polymers file:
+  python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
   
   # Specify output directory:
-  python coordinate_tbn_normaliz.py tbn.txt --num-on-target 5 --output-dir results/
+  python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --output-dir results/
   
   # Keep intermediate files for debugging:
-  python coordinate_tbn_normaliz.py tbn.txt --num-on-target 3 --keep-intermediate
+  python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --keep-intermediate
         """
     )
     
     parser.add_argument('input_file', help='Input TBN file')
-    parser.add_argument('--num-on-target', type=int, required=True,
-                       help='Number of on-target polymers for Normaliz')
+    parser.add_argument('--on-target-file', required=True,
+                       help='File containing on-target polymers in stable_tbn format')
     parser.add_argument('--output-dir', default='.',
                        help='Output directory (default: current directory)')
     parser.add_argument('--keep-intermediate', action='store_true',
@@ -364,9 +452,13 @@ Example usage:
     
     args = parser.parse_args()
     
-    # Validate input file
+    # Validate input files
     if not os.path.exists(args.input_file):
         print(f"Error: Input file '{args.input_file}' not found")
+        sys.exit(1)
+    
+    if not os.path.exists(args.on_target_file):
+        print(f"Error: On-target file '{args.on_target_file}' not found")
         sys.exit(1)
     
     # Create output directory if needed
@@ -380,6 +472,7 @@ Example usage:
     hilbert_output_file = os.path.join(args.output_dir, f"{base_name}_hilbert_basis.txt")
     
     print(f"Processing TBN file: {args.input_file}")
+    print(f"On-target polymers file: {args.on_target_file}")
     print(f"Output directory: {args.output_dir}")
     print()
     
@@ -402,15 +495,18 @@ Example usage:
     if not success:
         sys.exit(1)
     
-    # Step 3: Parse polymer basis
-    print("\nStep 3: Parsing polymer basis...")
+    # Step 3: Parse polymer basis and on-target polymers
+    print("\nStep 3: Parsing polymer basis and on-target polymers...")
     polymers = parse_polymer_basis_file(polymer_basis_file)
     print(f"Found {len(polymers)} polymers in basis")
+    
+    on_target_polymers = parse_on_target_file(args.on_target_file)
+    print(f"Found {len(on_target_polymers)} on-target polymers in file")
     
     # Step 4: Convert to matrix format
     print("\nStep 4: Converting polymer basis to matrix format...")
     try:
-        matrix, polymer_names, monomer_descriptions = build_tbn_monomer_counts(polymers, tbn_monomers)
+        matrix, polymer_names, monomer_descriptions, num_on_target = build_tbn_monomer_counts(polymers, tbn_monomers, on_target_polymers)
         print(f"\nCreated {len(matrix)}x{len(monomer_descriptions)} matrix")
         
         # Write matrix file
@@ -435,7 +531,7 @@ Example usage:
         'python3',
         'polymer_to_normaliz.py',
         matrix_file,
-        str(args.num_on_target),
+        str(num_on_target),
         normaliz_input_file,
         '--run-normaliz',
         '--normaliz-path', args.normaliz_path,

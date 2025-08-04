@@ -49,6 +49,8 @@ Converts polymer composition data to a linear system and computes the Hilbert ba
 python polymer_to_normaliz.py polymer_matrix.txt 3 normaliz.in --run-normaliz
 ```
 
+**Note**: The number `3` represents how many polymers in the matrix are considered "on-target" (starting from the first row). The coordinate script automatically determines this count based on matches found in the on-target file.
+
 **Input**: Matrix where each row is a polymer and columns are monomer counts
 **Output**: Hilbert basis vectors representing fundamental reactions
 
@@ -58,14 +60,16 @@ python polymer_to_normaliz.py polymer_matrix.txt 3 normaliz.in --run-normaliz
 Automates the entire pipeline from TBN definition to reaction enumeration:
 
 ```bash
-python coordinate_tbn_normaliz.py tbn.txt --num-on-target 3
+python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
 ```
 
 This script:
 1. Runs stable_tbn to extract polymer basis
-2. Converts polymers to matrix format (columns = TBN monomers in order)
-3. Runs Normaliz to compute reaction Hilbert basis
-4. Generates helpful mapping files for interpretation
+2. Parses on-target polymers from file in stable_tbn format
+3. Converts polymers to matrix format (columns = TBN monomers in order)
+4. Reorders matrix to place on-target polymers first
+5. Runs Normaliz to compute reaction Hilbert basis
+6. Generates helpful mapping files for interpretation
 
 ## Mathematical Background
 
@@ -131,15 +135,24 @@ python verify_hilbert_basis.py polymer_matrix.txt 3 hilbert_basis.txt
 
 ### Basic workflow
 ```bash
-# Complete analysis with 3 on-target polymers
-python coordinate_tbn_normaliz.py examples/tbn.txt --num-on-target 3
+# Complete analysis with on-target polymers from file
+python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt
 
 # Save results to specific directory
-python coordinate_tbn_normaliz.py examples/tbn.txt --num-on-target 5 --output-dir results/
+python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt --output-dir results/
 
 # Keep intermediate files for debugging
-python coordinate_tbn_normaliz.py examples/tbn.txt --num-on-target 3 --keep-intermediate
+python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt --keep-intermediate
 ```
+
+### On-target file format
+The on-target polymers file should contain polymer definitions in stable_tbn format, one per line:
+```
+{A, B, [a1* a2* b1* b2*]}
+{[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]}
+```
+
+The order of monomers within each polymer doesn't matter - `{A, B, [sites]}` is equivalent to `{B, [sites], A}`.
 
 ### Individual steps
 ```bash
