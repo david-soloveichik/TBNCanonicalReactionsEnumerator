@@ -14,8 +14,7 @@ This command automates the entire analysis pipeline from TBN definition to react
 
 The analysis pipeline identifies all minimal "canonical reactions" in a TBN system that:
 - Conserve the total count of each monomer type
-- Reduce the count of on-target polymers
-- May increase the count of off-target polymers
+- Maintain or increase the count of off-target polymers (cannot decrease)
 
 These reactions form the Hilbert basis of a polyhedral cone defined by linear constraints, representing the fundamental ways polymers can interconvert while preserving monomer counts.
 
@@ -84,7 +83,6 @@ Given n polymers with m monomer types:
 - **Matrix A** (m×n): A[i,j] = count of monomer i in polymer j
 - **Vector x** (n×1): x[j] = change in count of polymer j
 - **Conservation**: A*x = 0 (total monomer counts unchanged)
-- **On-target constraint**: S*x ≤ 0 (on-target polymers don't increase)
 - **Off-target constraint**: S'*x ≥ 0 (off-target polymers don't decrease)
 
 The Hilbert basis consists of all minimal non-negative integer solutions to this system.
