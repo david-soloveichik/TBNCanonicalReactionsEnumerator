@@ -11,6 +11,7 @@ This script provides an end-to-end workflow:
 6. Reorders matrix to place on-target polymers first
 7. Runs polymer_to_normaliz to compute the Hilbert basis of reactions
 8. Computes entropy loss and novelty metrics for each reaction
+9. Keeps all intermediate files for debugging and verification
 
 The conversion step transforms polymer representations like:
     {A, B, [a1* a2* b1* b2*]}
@@ -432,8 +433,8 @@ Example usage:
   # Specify output directory:
   python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --output-dir results/
   
-  # Keep intermediate files for debugging:
-  python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --keep-intermediate
+  # Basic usage:
+  python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
         """
     )
     
@@ -442,8 +443,6 @@ Example usage:
                        help='File containing on-target polymers in stable_tbn format')
     parser.add_argument('--output-dir', default='.',
                        help='Output directory (default: current directory)')
-    parser.add_argument('--keep-intermediate', action='store_true',
-                       help='Keep intermediate files (required for mass conservation verification)')
     parser.add_argument('--stable-tbn-path',
                        default='/Users/dsolov/Documents/ResearchTools/stable_tbn/stable_tbn.py',
                        help='Path to stable_tbn.py')
@@ -559,20 +558,12 @@ Example usage:
     if not success:
         print("Warning: Entropy loss and novelty analysis failed, but continuing...")
     
-    # Clean up intermediate files if requested
-    # NOTE: The matrix file is required for mass conservation verification.
-    # Use --keep-intermediate if you plan to run verify_conservation_of_mass.py
-    if not args.keep_intermediate:
-        print("\nCleaning up intermediate files...")
-        try:
-            if os.path.exists(matrix_file):
-                os.remove(matrix_file)
-            # Keep polymer_basis_file as it might be useful
-        except Exception as e:
-            print(f"Warning: Could not remove intermediate files: {e}")
+    # Keep intermediate files for debugging and mass conservation verification
+    # The matrix file is required for mass conservation verification
     
     print("\nComplete! Results saved to:")
     print(f"  - Polymer basis: {polymer_basis_file}")
+    print(f"  - Polymer matrix: {matrix_file}")
     print(f"  - Polymer names mapping: {polymer_names_file}")
     print(f"  - Normaliz input: {normaliz_input_file}")
     print(f"  - Hilbert basis: {hilbert_output_file}")
@@ -585,6 +576,8 @@ Example usage:
     print(f"  - See {polymer_names_file} for polymer index mapping")
     if os.path.exists(entropy_novelty_file):
         print(f"  - See {entropy_novelty_file} for entropy loss (e) and novelty (l) metrics")
+    print(f"\nTo verify mass conservation:")
+    print(f"  python verify_conservation_of_mass.py {hilbert_output_file} --matrix-file {matrix_file}")
 
 
 if __name__ == "__main__":

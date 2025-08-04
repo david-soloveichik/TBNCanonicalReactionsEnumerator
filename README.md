@@ -131,9 +131,9 @@ Verifies that all computed reactions conserve mass by checking monomer balance:
 python verify_conservation_of_mass.py hilbert_basis.txt --matrix-file polymer_matrix.txt
 ```
 
-**Note**: The matrix file is normally removed during cleanup. Use `--keep-intermediate` when running the coordinate script to preserve it:
+**Note**: The matrix file is automatically preserved for verification:
 ```bash
-python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --keep-intermediate
+python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
 python verify_conservation_of_mass.py tbn_hilbert_basis.txt --matrix-file tbn_polymer_matrix.txt
 ```
 
@@ -174,8 +174,8 @@ python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt
 # Save results to specific directory
 python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt --output-dir results/
 
-# Keep intermediate files for debugging
-python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt --keep-intermediate
+# Basic usage saves all files for debugging and verification
+python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt
 ```
 
 ### On-target file format
@@ -200,6 +200,8 @@ python verify_hilbert_basis.py matrix.txt 3 hilbert_basis.txt
 ```
 
 ## Output Files
+
+The coordinate script automatically generates and preserves all intermediate files:
 
 - `*_polymer_basis.txt`: Polymer configurations from stable_tbn
 - `*_polymer_matrix.txt`: Matrix representation (rows=polymers, cols=monomers)

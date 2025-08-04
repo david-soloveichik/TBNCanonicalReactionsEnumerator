@@ -35,9 +35,8 @@ USAGE:
 
 The script automatically looks for the corresponding polymer names file for better output formatting.
 
-IMPORTANT: The matrix file is normally removed by coordinate_tbn_normaliz.py during cleanup.
-Use the --keep-intermediate flag when running coordinate_tbn_normaliz.py to preserve the matrix file:
-    python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt --keep-intermediate
+IMPORTANT: The matrix file is automatically preserved by coordinate_tbn_normaliz.py for verification:
+    python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
 
 REQUIREMENTS:
 -------------
