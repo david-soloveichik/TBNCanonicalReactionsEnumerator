@@ -2,6 +2,22 @@
 
 This repository contains tools for analyzing Thermodynamic Binding Networks (TBNs) and enumerating canonical reactions between polymers. The workflow combines stable_tbn's polymer basis computation with Normaliz's Hilbert basis calculation to find fundamental reactions that conserve monomers.
 
+## Quick Start - Main Tool
+
+**The main script is `coordinate_tbn_normaliz.py`** - it automates the entire analysis pipeline from TBN definition to reaction enumeration:
+
+```bash
+python coordinate_tbn_normaliz.py tbn.txt --on-target-file tbn_on-target.txt
+```
+
+This single command:
+1. Extracts polymer basis using stable_tbn
+2. Converts polymers to matrix format  
+3. Computes canonical reactions using Normaliz
+4. Generates all output files with helpful mappings
+
+For most users, this is the only command you need to run.
+
 ## Overview
 
 The analysis pipeline identifies all minimal "canonical reactions" in a TBN system that:
@@ -11,7 +27,9 @@ The analysis pipeline identifies all minimal "canonical reactions" in a TBN syst
 
 These reactions form the Hilbert basis of a polyhedral cone defined by linear constraints, representing the fundamental ways polymers can interconvert while preserving monomer counts.
 
-## Workflow
+## Workflow Details
+
+The following sections describe the individual workflow steps. **Most users should use the main `coordinate_tbn_normaliz.py` script** which automates all these steps. The individual tools are provided for advanced users who need fine-grained control.
 
 ### 1. TBN Definition → Polymer Basis
 **Tool**: `run_stable_tbn_polymer_basis.py`
@@ -54,10 +72,10 @@ python polymer_to_normaliz.py polymer_matrix.txt 3 normaliz.in --run-normaliz
 **Input**: Matrix where each row is a polymer and columns are monomer counts
 **Output**: Hilbert basis vectors representing fundamental reactions
 
-### 3. Complete Workflow Coordination
+### 3. Complete Workflow Coordination (MAIN TOOL)
 **Tool**: `coordinate_tbn_normaliz.py`
 
-Automates the entire pipeline from TBN definition to reaction enumeration:
+**This is the main script that most users should use.** It automates the entire pipeline from TBN definition to reaction enumeration:
 
 ```bash
 python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
