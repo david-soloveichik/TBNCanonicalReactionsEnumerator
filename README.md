@@ -102,12 +102,6 @@ Example reaction vector: `[-1, 0, 0, 1, -1, 0, 1]`
 
 ## Utilities
 
-### `verify_hilbert_basis.py`
-Verifies that computed Hilbert basis elements satisfy all constraints:
-```bash
-python verify_hilbert_basis.py polymer_matrix.txt 3 hilbert_basis.txt
-```
-
 ### `verify_conservation_of_mass.py`
 Verifies that all computed reactions conserve mass by checking monomer balance:
 ```bash
@@ -164,7 +158,6 @@ python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt 
 # Individual steps for advanced users
 python run_stable_tbn_polymer_basis.py examples/tbn.txt polymer_basis.txt
 python polymer_to_normaliz.py matrix.txt 3 normaliz.in --run-normaliz
-python verify_hilbert_basis.py matrix.txt 3 hilbert_basis.txt
 ```
 
 ### On-target file format
