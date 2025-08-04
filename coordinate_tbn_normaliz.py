@@ -10,6 +10,7 @@ This script provides an end-to-end workflow:
 5. Converts the polymer basis to matrix format (columns = TBN monomers in order)
 6. Reorders matrix to place on-target polymers first
 7. Runs polymer_to_normaliz to compute the Hilbert basis of reactions
+8. Computes entropy loss and novelty metrics for each reaction
 
 The conversion step transforms polymer representations like:
     {A, B, [a1* a2* b1* b2*]}
@@ -542,6 +543,22 @@ Example usage:
     if not success:
         sys.exit(1)
     
+    # Step 6: Run entropy loss and novelty analysis
+    print("\nStep 6: Computing entropy loss and novelty...")
+    entropy_novelty_file = os.path.join(args.output_dir, f"{base_name}_entropyloss_novelty.txt")
+    cmd = [
+        'python3',
+        'compute_entropyloss_novelty.py',
+        hilbert_output_file,
+        '--on-target-file', args.on_target_file,
+        '--output', entropy_novelty_file,
+        '--verbose'
+    ]
+    
+    success, _ = run_command(cmd, "entropy loss and novelty analysis")
+    if not success:
+        print("Warning: Entropy loss and novelty analysis failed, but continuing...")
+    
     # Clean up intermediate files if requested
     # NOTE: The matrix file is required for mass conservation verification.
     # Use --keep-intermediate if you plan to run verify_conservation_of_mass.py
@@ -559,11 +576,15 @@ Example usage:
     print(f"  - Polymer names mapping: {polymer_names_file}")
     print(f"  - Normaliz input: {normaliz_input_file}")
     print(f"  - Hilbert basis: {hilbert_output_file}")
-    print("\nTo interpret the Hilbert basis:")
-    print("  - Each row is a reaction vector")
+    if os.path.exists(entropy_novelty_file):
+        print(f"  - Entropy loss & novelty analysis: {entropy_novelty_file}")
+    print("\nTo interpret the results:")
+    print("  - Each row in Hilbert basis is a reaction vector")
     print("  - Negative values indicate consumed polymers")
     print("  - Positive values indicate produced polymers")
     print(f"  - See {polymer_names_file} for polymer index mapping")
+    if os.path.exists(entropy_novelty_file):
+        print(f"  - See {entropy_novelty_file} for entropy loss (e) and novelty (l) metrics")
 
 
 if __name__ == "__main__":

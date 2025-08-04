@@ -345,10 +345,21 @@ def main():
     output_lines.append("# Columns: Reaction_ID, Entropy_Loss (e), Novelty (l), Reaction")
     output_lines.append("#")
     
-    # Analyze each reaction
+    # Analyze each reaction and track worst-case ratio
+    reaction_data = []
+    worst_case_ratio = float('inf')
+    worst_case_reaction = None
+    
     for i, reaction in enumerate(reactions):
         entropy_loss = calculate_entropy_loss(reaction)
         novelty = calculate_novelty(reaction, on_target_indices)
+        
+        # Calculate e/l ratio (handle division by zero)
+        if novelty > 0:
+            ratio = entropy_loss / novelty
+            if ratio < worst_case_ratio:
+                worst_case_ratio = ratio
+                worst_case_reaction = i + 1  # 1-based indexing
         
         if args.verbose:
             reaction_str = format_reaction(reaction, polymer_names)
@@ -357,6 +368,18 @@ def main():
         
         output_line = f"R{i+1}\te={entropy_loss}\tl={novelty}\t{reaction_str}"
         output_lines.append(output_line)
+        
+        # Store for later analysis
+        reaction_data.append((i+1, entropy_loss, novelty, ratio if novelty > 0 else float('inf')))
+    
+    # Add worst-case analysis to output
+    output_lines.append("#")
+    if worst_case_reaction is not None:
+        output_lines.append(f"# Worst-case entropy-loss/novelty ratio: R{worst_case_reaction} with e/l = {worst_case_ratio:.3f}")
+        output_lines.append(f"# This reaction has the smallest ratio of entropy loss to novelty.")
+    else:
+        output_lines.append("# No worst-case ratio calculated (all reactions have novelty = 0)")
+    output_lines.append("#")
     
     # Output results
     output_text = "\n".join(output_lines)
@@ -370,13 +393,22 @@ def main():
     
     # Summary statistics
     print(f"\nSummary:")
-    entropy_losses = [calculate_entropy_loss(r) for r in reactions]
-    novelties = [calculate_novelty(r, on_target_indices) for r in reactions]
+    entropy_losses = [data[1] for data in reaction_data]
+    novelties = [data[2] for data in reaction_data]
+    ratios = [data[3] for data in reaction_data if data[3] != float('inf')]
     
     print(f"  Entropy loss range: {min(entropy_losses)} to {max(entropy_losses)}")
     print(f"  Novelty range: {min(novelties)} to {max(novelties)}")
     print(f"  Average entropy loss: {sum(entropy_losses)/len(entropy_losses):.2f}")
     print(f"  Average novelty: {sum(novelties)/len(novelties):.2f}")
+    
+    if ratios:
+        print(f"  E/L ratio range: {min(ratios):.3f} to {max(ratios):.3f}")
+        print(f"  Average E/L ratio: {sum(ratios)/len(ratios):.3f}")
+        if worst_case_reaction is not None:
+            print(f"  Worst-case reaction: R{worst_case_reaction} (e/l = {worst_case_ratio:.3f})")
+    else:
+        print(f"  E/L ratios: N/A (all reactions have novelty = 0)")
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ In polymer chemistry, monomers combine to form polymers. This script helps find
 all minimal "reactions" that:
 - Conserve the total count of each monomer type
 - Reduce the count of on-target polymers
-- Potentially increase the count of off-target polymers
+- Maintain or increase the count of off-target polymers (cannot decrease)
 
 These reactions form the Hilbert basis of a polyhedral cone defined by linear
 constraints.
@@ -39,6 +39,8 @@ Given n polymers with m monomer types:
 - Conservation constraint: A*x = 0 (total monomer counts unchanged)
 - On-target constraint: S*x ≤ 0 (on-target polymers don't increase)
   where S selects the first s polymers
+- Off-target constraint: S'*x ≥ 0 (off-target polymers don't decrease)
+  where S' selects the remaining (n-s) polymers
 
 The Hilbert basis consists of all minimal non-negative integer solutions
 to this system, representing fundamental reactions.
@@ -136,7 +138,7 @@ def parse_polymer_file(filename):
 
 def construct_matrices(polymers, num_on_target):
     """
-    Construct matrices A and S for the linear system.
+    Construct matrices A, S, and S_prime for the linear system.
     
     Args:
         polymers: numpy array of shape (n_polymers, n_monomers)
@@ -145,6 +147,7 @@ def construct_matrices(polymers, num_on_target):
     Returns:
         A: matrix such that A*x gives monomer counts from polymer counts
         S: matrix that selects on-target polymers
+        S_prime: matrix that selects off-target polymers
     """
     n_polymers, _ = polymers.shape
     
@@ -162,27 +165,37 @@ def construct_matrices(polymers, num_on_target):
     for i in range(num_on_target):
         S[i, i] = 1
     
-    return A, S
+    # S_prime matrix: selects off-target polymers (from num_on_target to n_polymers-1)
+    # S_prime has (n_polymers - num_on_target) rows and n_polymers columns
+    n_off_target = n_polymers - num_on_target
+    S_prime = np.zeros((n_off_target, n_polymers), dtype=int)
+    for i in range(n_off_target):
+        S_prime[i, num_on_target + i] = 1
+    
+    return A, S, S_prime
 
 
-def write_normaliz_input(A, S, output_file):
+def write_normaliz_input(A, S, S_prime, output_file):
     """
     Write Normaliz input file for the linear system:
     A*x = 0
     S*x <= 0
+    S_prime*x >= 0
     
     Args:
         A: matrix for equality constraints
-        S: matrix for inequality constraints
+        S: matrix for on-target inequality constraints
+        S_prime: matrix for off-target inequality constraints
         output_file: path to output file
     """
     n_monomers, n_polymers = A.shape
     n_on_target, _ = S.shape
+    n_off_target, _ = S_prime.shape
     
     with open(output_file, 'w') as f:
         # Header comment
         f.write("/* Normaliz input for polymer Hilbert basis computation */\n")
-        f.write(f"/* {n_polymers} polymers, {n_monomers} monomer types, {n_on_target} on-target */\n\n")
+        f.write(f"/* {n_polymers} polymers, {n_monomers} monomer types, {n_on_target} on-target, {n_off_target} off-target */\n\n")
         
         # Ambient space dimension (number of polymer variables)
         f.write(f"amb_space {n_polymers}\n\n")
@@ -194,13 +207,20 @@ def write_normaliz_input(A, S, output_file):
             f.write(" ".join(map(str, row)) + "\n")
         f.write("\n")
         
-        # Inequality constraints: S*x <= 0
-        # In Normaliz format, we need -S*x >= 0
-        f.write(f"/* On-target polymer constraints: S*x <= 0 */\n")
-        f.write(f"inequalities {n_on_target}\n")
+        # Inequality constraints: S*x <= 0 and S_prime*x >= 0
+        # In Normaliz format, we need -S*x >= 0 for S*x <= 0
+        # and S_prime*x >= 0 directly
+        total_inequalities = n_on_target + n_off_target
+        f.write(f"/* On-target constraints: S*x <= 0, Off-target constraints: S_prime*x >= 0 */\n")
+        f.write(f"inequalities {total_inequalities}\n")
+        
+        # On-target constraints: S*x <= 0 becomes -S*x >= 0
         for row in S:
-            # Negate the row for >= constraint
             f.write(" ".join(map(str, -row)) + "\n")
+        
+        # Off-target constraints: S_prime*x >= 0 (no negation needed)
+        for row in S_prime:
+            f.write(" ".join(map(str, row)) + "\n")
         f.write("\n")
         
         # Computation goal
@@ -363,11 +383,11 @@ Example usage:
     
     # Construct matrices
     print(f"Constructing matrices (first {args.num_on_target} polymers are on-target)...")
-    A, S = construct_matrices(polymers, args.num_on_target)
+    A, S, S_prime = construct_matrices(polymers, args.num_on_target)
     
     # Write Normaliz input
     print(f"Writing Normaliz input to {args.output_file}...")
-    write_normaliz_input(A, S, args.output_file)
+    write_normaliz_input(A, S, S_prime, args.output_file)
     
     if args.run_normaliz:
         # Try to use provided path first, then fall back to default path

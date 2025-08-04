@@ -14,7 +14,8 @@ This single command:
 1. Extracts polymer basis using stable_tbn
 2. Converts polymers to matrix format  
 3. Computes canonical reactions using Normaliz
-4. Generates all output files with helpful mappings
+4. Computes entropy loss and novelty metrics for each reaction
+5. Generates all output files with helpful mappings
 
 For most users, this is the only command you need to run.
 
@@ -87,7 +88,8 @@ This script:
 3. Converts polymers to matrix format (columns = TBN monomers in order)
 4. Reorders matrix to place on-target polymers first
 5. Runs Normaliz to compute reaction Hilbert basis
-6. Generates helpful mapping files for interpretation
+6. Computes entropy loss and novelty metrics for each reaction
+7. Generates helpful mapping files for interpretation
 
 ## Mathematical Background
 
@@ -98,6 +100,7 @@ Given n polymers with m monomer types:
 - **Vector x** (n×1): x[j] = change in count of polymer j
 - **Conservation**: A*x = 0 (total monomer counts unchanged)
 - **On-target constraint**: S*x ≤ 0 (on-target polymers don't increase)
+- **Off-target constraint**: S'*x ≥ 0 (off-target polymers don't decrease)
 
 The Hilbert basis consists of all minimal non-negative integer solutions to this system.
 
@@ -203,6 +206,25 @@ python verify_hilbert_basis.py matrix.txt 3 hilbert_basis.txt
 - `*_polymer_names.txt`: Mapping of polymer indices to descriptions
 - `*_normaliz.in`: Normaliz input file with linear system
 - `*_hilbert_basis.txt`: Fundamental reactions as Hilbert basis vectors
+- `*_entropyloss_novelty.txt`: Entropy loss and novelty analysis for each reaction
+
+### Entropy Loss and Novelty Metrics
+
+The analysis computes two key metrics for each reaction:
+
+- **Entropy Loss (e)**: Number of reactants minus number of products (with multiplicities)
+  - Measures how much the reaction reduces the number of polymer molecules
+  - Higher values indicate more "consolidating" reactions
+
+- **Novelty (l)**: Number of off-target polymers produced (with multiplicities)  
+  - Measures how much the reaction creates undesired/off-target products
+  - Higher values indicate reactions that produce more unwanted polymers
+
+These metrics help identify reactions with different characteristics:
+- Low entropy loss, low novelty: Conservative reactions with minimal side effects
+- High entropy loss, low novelty: Efficient consolidation with few unwanted products
+- Low entropy loss, high novelty: Reactions that mainly produce off-target polymers
+- High entropy loss, high novelty: Complex reactions with many products
 
 ## License
 
