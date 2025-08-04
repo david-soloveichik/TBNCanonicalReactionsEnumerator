@@ -1,6 +1,6 @@
 # TBN Canonical Reactions Enumerator
 
-This repository contains tools for analyzing Thermodynamic Binding Networks (TBNs) and enumerating canonical reactions between polymers. The workflow combines stable_tbn's polymer basis computation with Normaliz's Hilbert basis calculation to find fundamental reactions that conserve monomers.
+This repository contains tools for analyzing Thermodynamic Binding Networks (TBNs) and enumerating canonical reactions between polymers. The workflow combines stable_tbn's polymer basis computation with Normaliz's Hilbert basis calculation to find fundamental reactions that conserve monomers. The entropy-loss novelty ratio is then evaluated for all these reactions.
 
 ## Quick Start - Main Tool
 
@@ -49,7 +49,7 @@ a1* a2* b1* b2*
 c1 c2 >C
 ```
 
-**Output**: Polymer basis showing all stable polymer configurations
+**Output**: Polymer basis showing all stable polymers (locally stable aka unsplittable)
 ```
 {A}
 {B}
@@ -215,18 +215,13 @@ The coordinate script automatically generates and preserves all intermediate fil
 The analysis computes two key metrics for each reaction:
 
 - **Entropy Loss (e)**: Number of reactants minus number of products (with multiplicities)
-  - Measures how much the reaction reduces the number of polymer molecules
-  - Higher values indicate more "consolidating" reactions
+  - Measures how much the reaction reduces the overall count of polymers (units of entropy lost)
+  - Higher values indicate more "consolidating" reactions, which are more thermodynamically unfavorable
 
 - **Novelty (l)**: Number of off-target polymers produced (with multiplicities)  
   - Measures how much the reaction creates undesired/off-target products
   - Higher values indicate reactions that produce more unwanted polymers
 
-These metrics help identify reactions with different characteristics:
-- Low entropy loss, low novelty: Conservative reactions with minimal side effects
-- High entropy loss, low novelty: Efficient consolidation with few unwanted products
-- Low entropy loss, high novelty: Reactions that mainly produce off-target polymers
-- High entropy loss, high novelty: Complex reactions with many products
 
 ## License
 
