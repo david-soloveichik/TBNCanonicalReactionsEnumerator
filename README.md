@@ -2,22 +2,13 @@
 
 This repository contains tools for analyzing Thermodynamic Binding Networks (TBNs) and enumerating canonical reactions between polymers. The workflow combines stable_tbn's polymer basis computation with Normaliz's Hilbert basis calculation to find fundamental reactions that conserve monomers. The entropy-loss novelty ratio is then evaluated for all these reactions.
 
-## Quick Start - Main Tool
-
-**The main script is `coordinate_tbn_normaliz.py`** - it automates the entire analysis pipeline from TBN definition to reaction enumeration:
+## Quick Start
 
 ```bash
 python coordinate_tbn_normaliz.py tbn.txt --on-target-file tbn_on-target.txt
 ```
 
-This single command:
-1. Extracts polymer basis using stable_tbn
-2. Converts polymers to matrix format  
-3. Computes canonical reactions using Normaliz
-4. Computes entropy loss and novelty metrics for each reaction
-5. Generates all output files with helpful mappings
-
-For most users, this is the only command you need to run.
+This command automates the entire analysis pipeline from TBN definition to reaction enumeration.
 
 ## Overview
 
@@ -30,7 +21,7 @@ These reactions form the Hilbert basis of a polyhedral cone defined by linear co
 
 ## Workflow Details
 
-The following sections describe the individual workflow steps. **Most users should use the main `coordinate_tbn_normaliz.py` script** which automates all these steps. The individual tools are provided for advanced users who need fine-grained control.
+The individual tools below are provided for advanced users who need fine-grained control.
 
 ### 1. TBN Definition → Polymer Basis
 **Tool**: `run_stable_tbn_polymer_basis.py`
@@ -73,23 +64,17 @@ python polymer_to_normaliz.py polymer_matrix.txt 3 normaliz.in --run-normaliz
 **Input**: Matrix where each row is a polymer and columns are monomer counts
 **Output**: Hilbert basis vectors representing fundamental reactions
 
-### 3. Complete Workflow Coordination (MAIN TOOL)
+### 3. Complete Workflow Coordination
 **Tool**: `coordinate_tbn_normaliz.py`
 
-**This is the main script that most users should use.** It automates the entire pipeline from TBN definition to reaction enumeration:
-
-```bash
-python coordinate_tbn_normaliz.py tbn.txt --on-target-file targets.txt
-```
-
-This script:
+Automates the entire pipeline:
 1. Runs stable_tbn to extract polymer basis
-2. Parses on-target polymers from file in stable_tbn format
-3. Converts polymers to matrix format (columns = TBN monomers in order)
+2. Parses on-target polymers from file
+3. Converts polymers to matrix format
 4. Reorders matrix to place on-target polymers first
 5. Runs Normaliz to compute reaction Hilbert basis
-6. Computes entropy loss and novelty metrics for each reaction
-7. Generates helpful mapping files for interpretation
+6. Computes entropy loss and novelty metrics
+7. Generates helpful mapping files
 
 ## Mathematical Background
 
@@ -166,37 +151,24 @@ python verify_conservation_of_mass.py tbn_hilbert_basis.txt --matrix-file tbn_po
 
 ## Example Usage
 
-### Basic workflow
 ```bash
-# Complete analysis with on-target polymers from file
+# Complete analysis
 python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt
 
-# Save results to specific directory
+# Save to specific directory
 python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt --output-dir results/
 
-# Basic usage saves all files for debugging and verification
-python coordinate_tbn_normaliz.py examples/tbn.txt --on-target-file targets.txt
+# Individual steps for advanced users
+python run_stable_tbn_polymer_basis.py examples/tbn.txt polymer_basis.txt
+python polymer_to_normaliz.py matrix.txt 3 normaliz.in --run-normaliz
+python verify_hilbert_basis.py matrix.txt 3 hilbert_basis.txt
 ```
 
 ### On-target file format
-The on-target polymers file should contain polymer definitions in stable_tbn format, one per line:
+Polymer definitions in stable_tbn format, one per line:
 ```
 {A, B, [a1* a2* b1* b2*]}
 {[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]}
-```
-
-The order of monomers within each polymer doesn't matter - `{A, B, [sites]}` is equivalent to `{B, [sites], A}`.
-
-### Individual steps
-```bash
-# Extract polymer basis only
-python run_stable_tbn_polymer_basis.py examples/tbn.txt polymer_basis.txt
-
-# Compute reactions from existing matrix
-python polymer_to_normaliz.py matrix.txt 3 normaliz.in --run-normaliz
-
-# Verify Hilbert basis correctness
-python verify_hilbert_basis.py matrix.txt 3 hilbert_basis.txt
 ```
 
 ## Output Files

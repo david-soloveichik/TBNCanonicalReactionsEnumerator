@@ -1,0 +1,16 @@
+# Polymer basis (Hilbert basis from stable_tbn)
+# Number of basis elements: 13
+#
+{A}
+{C}
+{[a1 a2 b1 b2 c1]}
+{[a1 a2 b1 b2 c1], [a1* a2* b1* b2*]}
+{[a2 b1]}
+{[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]}
+{[b2 c1 c2]}
+{[b2 c1 c2], [c1* c2*]}
+{A, [a1* a2* b1* b2*], [a2 b1], [b2 c1 c2]}
+{C, [c1* c2*]}
+{[a2 b1], [a2* b1* b2* c1*], [b2 c1 c2]}
+{[a1 a2 b1 b2 c1], [a1* a2* b1* b2*], [a2 b1], [a2* b1* b2* c1*], [b2 c1 c2], [c1* c2*]}
+{A, [a1* a2* b1* b2*], [a2 b1], [b2 c1 c2], [c1* c2*]}

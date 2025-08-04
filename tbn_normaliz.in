@@ -1,0 +1,34 @@
+/* Normaliz input for polymer Hilbert basis computation */
+/* 13 polymers, 8 monomer types, 4 on-target, 9 off-target */
+
+amb_space 13
+
+/* Conservation of monomers: A*x = 0 */
+equations 8
+1 0 0 0 0 0 0 0 0 0 1 0 1
+0 1 0 0 0 0 0 0 0 0 1 1 1
+0 1 0 0 0 1 0 1 0 0 0 1 0
+0 0 0 1 0 0 0 1 0 0 0 1 0
+0 0 0 1 0 0 1 0 0 0 1 1 1
+0 0 0 1 0 0 0 0 1 1 1 1 1
+0 0 1 0 0 0 0 0 0 1 0 1 1
+0 0 1 0 1 0 0 0 0 0 0 0 0
+
+/* On-target constraints: S*x <= 0, Off-target constraints: S_prime*x >= 0 */
+inequalities 13
+-1 0 0 0 0 0 0 0 0 0 0 0 0
+0 -1 0 0 0 0 0 0 0 0 0 0 0
+0 0 -1 0 0 0 0 0 0 0 0 0 0
+0 0 0 -1 0 0 0 0 0 0 0 0 0
+0 0 0 0 1 0 0 0 0 0 0 0 0
+0 0 0 0 0 1 0 0 0 0 0 0 0
+0 0 0 0 0 0 1 0 0 0 0 0 0
+0 0 0 0 0 0 0 1 0 0 0 0 0
+0 0 0 0 0 0 0 0 1 0 0 0 0
+0 0 0 0 0 0 0 0 0 1 0 0 0
+0 0 0 0 0 0 0 0 0 0 1 0 0
+0 0 0 0 0 0 0 0 0 0 0 1 0
+0 0 0 0 0 0 0 0 0 0 0 0 1
+
+/* Compute Hilbert basis */
+HilbertBasis

@@ -1,0 +1,25 @@
+# Matrix format for polymer_to_normaliz
+# Each row is a polymer, each column is a monomer from TBN file
+# Column order (from TBN file):
+#   Column 1: A (a1 a2)
+#   Column 2: a1* a2* b1* b2*
+#   Column 3: a1 a2 b1 b2 c1
+#   Column 4: a2* b1* b2* c1*
+#   Column 5: a2 b1
+#   Column 6: b2 c1 c2
+#   Column 7: c1* c2*
+#   Column 8: C (c1 c2)
+#
+1 0 0 0 0 0 0 0
+0 1 1 0 0 0 0 0
+0 0 0 0 0 0 1 1
+0 0 0 1 1 1 0 0
+0 0 0 0 0 0 0 1
+0 0 1 0 0 0 0 0
+0 0 0 0 1 0 0 0
+0 0 1 1 0 0 0 0
+0 0 0 0 0 1 0 0
+0 0 0 0 0 1 1 0
+1 1 0 0 1 1 0 0
+0 1 1 1 1 1 1 0
+1 1 0 0 1 1 1 0

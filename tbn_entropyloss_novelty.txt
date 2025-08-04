@@ -1,0 +1,14 @@
+# Entropy Loss and Novelty Analysis
+# Hilbert basis: ./tbn_hilbert_basis.txt
+# On-target polymers: tbn_on-target.txt
+# Number of reactions: 3
+#
+# Columns: Reaction_ID, Entropy_Loss (e), Novelty (l), Reaction
+#
+R1	e=1	l=3	{A} + {[a1 a2 b1 b2 c1], [a1* a2* b1* b2*]} + {C, [c1* c2*]} + {[a2 b1], [a2* b1* b2* c1*], [b2 c1 c2]} → {C} + {[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]} + {A, [a1* a2* b1* b2*], [a2 b1], [b2 c1 c2], [c1* c2*]}
+R2	e=1	l=2	{A} + {[a1 a2 b1 b2 c1], [a1* a2* b1* b2*]} + {[a2 b1], [a2* b1* b2* c1*], [b2 c1 c2]} → {[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]} + {A, [a1* a2* b1* b2*], [a2 b1], [b2 c1 c2]}
+R3	e=1	l=2	{[a1 a2 b1 b2 c1], [a1* a2* b1* b2*]} + {C, [c1* c2*]} + {[a2 b1], [a2* b1* b2* c1*], [b2 c1 c2]} → {C} + {[a1 a2 b1 b2 c1], [a1* a2* b1* b2*], [a2 b1], [a2* b1* b2* c1*], [b2 c1 c2], [c1* c2*]}
+#
+# Worst-case entropy-loss/novelty ratio: R1 with e/l = 0.333
+# This reaction has the smallest ratio of entropy loss to novelty.
+#

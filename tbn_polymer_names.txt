@@ -1,0 +1,14 @@
+# Polymer index to name mapping
+P1: {A}
+P2: {[a1 a2 b1 b2 c1], [a1* a2* b1* b2*]}
+P3: {C, [c1* c2*]}
+P4: {[a2 b1], [a2* b1* b2* c1*], [b2 c1 c2]}
+P5: {C}
+P6: {[a1 a2 b1 b2 c1]}
+P7: {[a2 b1]}
+P8: {[a1 a2 b1 b2 c1], [a2* b1* b2* c1*]}
+P9: {[b2 c1 c2]}
+P10: {[b2 c1 c2], [c1* c2*]}
+P11: {A, [a1* a2* b1* b2*], [a2 b1], [b2 c1 c2]}
+P12: {[a1 a2 b1 b2 c1], [a1* a2* b1* b2*], [a2 b1], [a2* b1* b2* c1*], [b2 c1 c2], [c1* c2*]}
+P13: {A, [a1* a2* b1* b2*], [a2 b1], [b2 c1 c2], [c1* c2*]}
