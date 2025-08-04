@@ -203,6 +203,7 @@ This project is licensed under the MIT License - see LICENSE file for details.
 
 If you use this software in your research, please cite:
 
+- Hamidreza Akef, Minki Hhan, David Soloveichik, "Computing and Bounding Equilibrium Concentrations in Athermic Chemical Systems". In 31st International Conference on DNA Computing and Molecular Programming (DNA 31), 2025.
 - David Haley, David Doty, "Computing Properties of Thermodynamic Binding Networks: An Integer Programming Approach". https://arxiv.org/abs/2011.10677
 - The Normaliz team, "Normaliz: a tool for computations in affine monoids, vector configurations, lattice polytopes, and rational cones". https://www.normaliz.uni-osnabrueck.de/
 
